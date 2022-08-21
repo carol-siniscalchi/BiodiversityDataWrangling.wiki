@@ -77,3 +77,54 @@ If you want to save a new tree file with the clean labels, you can use the `writ
 ```
 write.tree(tree, file = "new.workshop.tre")
 ```
+### Calculating diversification rates
+
+One of the main goals of Macroevolution is to investigate the abiotic and biotic factors that influence speciation and extinction rates in different lineages. Here we will calculate the "tip diversification rates" of the terminals included in our tree. The function bellow was initially proposed by Jetz et al. (2012). We first need to load this custom function into our environment so we can use it in our tree:
+```
+DR_statistic <- function(tree, return.mean = FALSE){
+  rootnode <- length(tree$tip.label) + 1
+  sprates <- numeric(length(tree$tip.label))
+  for (i in 1:length(sprates)){
+    print(i)
+    node <- i
+    index <- 1
+    qx <- 0
+    while (node != rootnode){
+      el <- tree$edge.length[tree$edge[,2] == node]
+      node <- tree$edge[,1][tree$edge[,2] == node]			
+      qx <- qx + el* (1 / 2^(index-1))			
+      index <- index + 1
+    }
+    sprates[i] <- 1/qx
+  }
+  if (return.mean) {
+    return(mean(sprates))		
+  } else {
+    names(sprates) <- tree$tip.label
+    return(sprates)
+  }
+}
+```
+
+Now we can use to calculate the rates:
+```
+DR <- DR_statistic(tree)
+```
+
+We can save this DR object as a csv for future use:
+```
+write.csv(paste0(names(DR), ",", DR, sep=""), "tip_DR_mimosoid.csv", row.names = FALSE, quote=FALSE)
+```
+
+And we can plot the DR values over the tree as a continuous trait so we can observe its distribution across lineages. This is not a character reconstruction, it's just a mapping function:
+```
+obj = contMap(tree,DR,plot=FALSE)
+pdf(file="mimosoid.DR.pdf", width = 70, height = 200)
+plot((setMap(obj,invert=TRUE)),legend=0.7*max(nodeHeights(tree)),sig=2,fsize=c(0.7,0.9),leg.txt="DR")
+dev.off()
+```
+
+### Fetching environmental datasets
+
+
+
