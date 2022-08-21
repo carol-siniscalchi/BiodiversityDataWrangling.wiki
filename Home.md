@@ -15,7 +15,7 @@ This tutorial runs entirely on R, we recommend using RStudio or similar. The [ma
 * [Environmental variable 1](https://github.com/carol-siniscalchi/BiodiversityDataWrangling/blob/main/BIOCLIM_1.average.csv)
 * [Environmental variable 2](https://github.com/carol-siniscalchi/BiodiversityDataWrangling/blob/main/GTOPO30_ELEVATION.average.csv)
 
-After downloading these files and placing them in a logical place (e.g., a folder called "workshop" on your desktop page), please proceed to the next page. 
+After downloading these files and placing them in a logical place (e.g., a folder called "workshop" on your desktop page), you can now proceed to the tutorial. 
 
 
 
