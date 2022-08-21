@@ -126,5 +126,5 @@ dev.off()
 
 ### Fetching environmental datasets
 
-
+There are many sources of freely available environmental data: [WorldClim](https://www.worldclim.org/data/bioclim.html) is one of the more widely used, but there are also sources available for elevation, [soil characteristics](https://www.isric.org/explore/soilgrids) and land cover. Here we will use annual mean temperature (BioClim1) and elevation as examples. The csv files provided contain the mean value of each variable for each taxon, calculated across the whole distribution range of each taxon. There are many ways to extract values from GeoTIFF files, like the R package [raster](https://cran.r-project.org/web/packages/raster/index.html).
 
