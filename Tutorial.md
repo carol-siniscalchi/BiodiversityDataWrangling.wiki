@@ -126,5 +126,54 @@ dev.off()
 
 ### Fetching environmental datasets
 
-There are many sources of freely available environmental data: [WorldClim](https://www.worldclim.org/data/bioclim.html) is one of the more widely used, but there are also sources available for elevation, [soil characteristics](https://www.isric.org/explore/soilgrids) and land cover. Here we will use annual mean temperature (BioClim1) and elevation as examples. The csv files provided contain the mean value of each variable for each taxon, calculated across the whole distribution range of each taxon. There are many ways to extract values from GeoTIFF files, like the R package [raster](https://cran.r-project.org/web/packages/raster/index.html).
+There are many sources of freely available environmental data: [WorldClim](https://www.worldclim.org/data/bioclim.html) is one of the more widely used, but there are also sources available for [elevation](https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-global-30-arc-second-elevation-gtopo30), [soil characteristics](https://www.isric.org/explore/soilgrids) and land cover. Here we will use annual mean temperature (BioClim1) and elevation as examples. The csv files provided contain the mean value of each variable for each taxon, calculated across the whole distribution range of each taxon. There are many ways to extract values from GeoTIFF files, like the R package [raster](https://cran.r-project.org/web/packages/raster/index.html).
 
+We'll repeat the following steps for all layers:
+Read the csv file:
+```
+BIO1 <- read.csv("BIOCLIM_1.average.csv", header = FALSE, stringsAsFactors = FALSE, row.names = NULL, sep = ",")
+```
+Attribute names to the columns:
+```
+colnames(BIO1) <- c("species", "BIO1")
+```
+And use the following function to keep only unique rows:
+```
+BIO1 <- distinct(BIO1, species, .keep_all= TRUE)
+```
+
+Next variable:
+```
+elevation <- read.csv("GTOPO30_ELEVATION.average.csv", header = FALSE, stringsAsFactors = FALSE, row.names = NULL, sep = ",")
+colnames(elevation) <- c("species", "elevation")
+elevation <- distinct(elevation, species, .keep_all= TRUE)
+```
+
+And we'll also input the DR values using the same commands:
+```
+DR <- read.csv("tip_DR_mimosoid.csv", header = FALSE, stringsAsFactors = FALSE, row.names = NULL, sep = ",")
+colnames(DR) <- c("species", "DR")
+DR <- distinct(DR, species, .keep_all= TRUE)
+```
+
+Now we'll combine these three variables into a data frame, using the `merge` function and combining the values using the `species` column:
+```
+combined = merge(BIO1, elevation, by = "species")
+combined = merge(combined, DR, by = "species")
+```
+
+Check type of object:
+```
+is.data.frame(combined)
+```
+
+The data frame should look like this:
+```
+   species          BIO1     elevation  DR
+1  Abarema_species1 195.000  176.6000 0.13426469
+2 Abarema_species10 190.000 1251.0000 0.06371259
+3 Abarema_species11 249.043   90.2609 0.13311104
+4 Abarema_species12 262.448   82.0729 0.07255976
+5 Abarema_species13 209.900  577.7250 0.04262101
+6 Abarema_species14 208.333  411.8330 0.12679194
+```
