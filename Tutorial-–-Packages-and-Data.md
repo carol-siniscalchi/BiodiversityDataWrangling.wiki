@@ -179,6 +179,7 @@ The data frame should look like this:
 5 Abarema_species13 209.900  577.7250 0.04262101
 6 Abarema_species14 208.333  411.8330 0.12679194
 ```
+This dataframe can be further expanded by adding more columns for other variables, as long as the species names are matched in all sources.  You would need to load each layer separately and combined them with the `merge` function. 
 
 ### Fetch trait dataset (nodulation state)
 
