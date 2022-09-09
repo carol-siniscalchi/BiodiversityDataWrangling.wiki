@@ -1,6 +1,6 @@
 This tutorial will cover all steps from the [master script](https://github.com/carol-siniscalchi/BiodiversityDataWrangling/blob/main/workshop.R).
 
-### Installing and loading packages: 
+## Installing and loading packages: 
 
 We will need to install and load packages. Start a new session in your R environment and proceed. Some of these might be already installed in your computer:
 
@@ -30,6 +30,8 @@ Now set up a working directory. This is the directory where all inputs will be s
 setwd("~/Desktop/workshop/")
 getwd()
 ```
+
+## Preparing our datasets
 
 ### Fetching the tree
 
