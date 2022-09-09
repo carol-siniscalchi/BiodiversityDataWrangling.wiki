@@ -177,3 +177,91 @@ The data frame should look like this:
 5 Abarema_species13 209.900  577.7250 0.04262101
 6 Abarema_species14 208.333  411.8330 0.12679194
 ```
+
+### Fetch trait dataset (nodulation state)
+
+Nodulation is a complicated trait to study: nodules are located in roots and therefore hard to collect, they can be easily confused with other things, like parasites and they are not always present in the roots, even if the plant has the ability to do it. The most up-to-date data we have now is described at genus level, and usually extrapolated to species. Our original nodulation database is scored by genus, and we will have to adapt it to get a state for each tip of the phylogeny. 
+
+First, let's load the data:
+```
+nodulation <- read.csv("mimosoid.nod.status.csv")
+```
+
+Use the `head` command to check the format of this database:
+```
+           Genus Nodulating
+1        Abarema        Yes
+2         Acacia        Yes
+3      Acaciella        Yes
+4    Adenanthera    Unknown
+5     Adenopodia        Yes
+6 Afrocalliandra    Unknown
+```
+
+Now we will do several operations to expand the classification to all species of the genera listed in the nodulation file. 
+First we will create a new column on our dataframe with genus names:
+```
+combined$genus <- combined$species
+combined$genus <- str_replace(combined$genus, "_.*", "")
+```
+
+Then we will place all the genus names and nodulation status in a list:
+```
+change_list <- setNames(as.character(nodulation$Nodulating), as.character(nodulation$Genus))
+```
+
+Now we apply the generic nodulation status to all species, based on the new "Genus" column:
+``` 
+combined$nodulation <- lapply(combined$genus, function(x) if(any(!is.na(x))) change_list[x] else NA)
+```
+
+Now we will remove rows that have unknown or NA values:
+```
+combined.fixed <- na.omit(combined)
+combined.fixed <- combined.fixed[!(combined.fixed$nodulation == "Unknown"),]
+combined.fixed <- combined.fixed[!(combined.fixed$nodulation == "variable"),]
+combined.fixed <- combined.fixed[!(combined.fixed$nodulation == "NULL"),]
+combined.fixed <- combined.fixed[!is.null(combined.fixed$nodulation),]
+```
+If you are keeping track of the number of observations in each object, you'll notice a drop in the number of observations here. 
+
+Then we make sure our object has the right format:
+```
+combined.fixed <- as.data.frame(lapply(combined.fixed, unlist))
+combined.fixed$nodulation <- as.factor(combined.fixed$nodulation)
+```
+We then give the row names the same names as the species:
+```
+rownames(combined.fixed) <- combined.fixed$species
+```
+
+Then we remove the "genus" column:
+```
+combined.fixed$genus <- NULL
+names(combined.fixed)[names(combined.fixed) == 'x'] <- 'combined'
+row.names(combined.fixed) <- combined.fixed$species
+```
+
+Now we will use a function of the `caper` package to make sure all our tree tips match with environmental values:
+```
+treedata_object = treedata(tree, combined.fixed)
+```
+
+Let's create a new tree object and dataframe with the trimmed observations, and make sure everything is in the right format:
+```
+tree.reduced <- treedata_object$phy
+data.reduced <- treedata_object$data
+data.reduced <- data.frame(matrix(unlist(data.reduced), nrow=nrow(data.reduced)), stringsAsFactors=FALSE)
+colnames(data.reduced) = c(colnames(combined.fixed))
+data.reduced$nodulation <- as.factor(data.reduced$nodulation)
+```
+If we use `head` to look at our new `data.reduced` object, that's what we see now:
+```
+	    species     BIO1  elevation         DR nodulation
+1  Abarema_species1 195.0000  176.60000 0.13426469        Yes
+2 Abarema_species10 190.0000 1251.00000 0.06371259        Yes
+3 Abarema_species11 249.0430   90.26090 0.13311104        Yes
+4 Abarema_species12 262.4480   82.07290 0.07255976        Yes
+5 Abarema_species13 209.9000  577.72500 0.04262101        Yes
+6 Abarema_species14 208.3330  411.83300 0.12679194        Yes
+```
