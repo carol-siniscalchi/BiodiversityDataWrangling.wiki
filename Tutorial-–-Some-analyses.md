@@ -15,5 +15,5 @@ ggplot(combined.fixed, aes(x = nodulation, y = elevation, fill = nodulation)) +
   geom_violin(trim = FALSE) + ylim(min(combined.fixed$elevation), (max(combined.fixed$elevation)))
 dev.off()
 ```
-Your plots should look like ![this]:(https://github.com/carol-siniscalchi/BiodiversityDataWrangling/files/9537779/BIO1.vs.nodulation.pdf)
+Your plots should look like ![this](https://github.com/carol-siniscalchi/BiodiversityDataWrangling/files/9537779/BIO1.vs.nodulation.pdf)
 
